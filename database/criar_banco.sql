@@ -1,0 +1,4 @@
+CREATE DATABASE IF NOT EXISTS conecta CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER IF NOT EXISTS 'conecta'@'localhost' IDENTIFIED BY '@@SENHA@@';
+GRANT ALL PRIVILEGES ON conecta.* TO 'conecta'@'localhost';
+FLUSH PRIVILEGES;

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Conecta — Portal</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo-conecta.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <button class="logo" type="button"><img src="assets/logo-conecta.svg" alt=""><span>Conecta</span></button>
+    <nav id="nav" aria-label="Navegação principal"></nav>
+    <div class="usuario">
+      <button id="btnNotificacoes" class="icone-btn sino" type="button" aria-label="Comunicados não lidos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><b id="contadorNotificacoes" class="escondido">0</b></button>
+      <button id="btnPerfil" class="usuario-resumo" type="button"><span class="usuario-icone" id="avatarUsuario"></span></button>
+      <button id="btnSair" class="sair-btn" type="button" aria-label="Sair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/></svg></button>
+    </div>
+  </header>
+  <main id="conteudo"><p class="texto-suave carregando">Carregando…</p></main>
+  <footer>Conecta</footer>
+  <div id="mensagem" class="mensagem" role="status" aria-live="polite"></div>
+  <div id="modal" class="modal escondido"><div class="modal-caixa"><button id="modalFechar" class="modal-fechar" type="button" aria-label="Fechar">×</button><div id="modalConteudo"></div></div></div>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
