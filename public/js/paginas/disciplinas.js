@@ -69,7 +69,7 @@ async function formularioDisciplina(eu, disc, aoSalvar) {
         <label>Código<input name="codigo" maxlength="30" value="${estado.codigo}"></label>
         <label>Limite de faltas<input type="number" name="limite_faltas" min="0" max="200" value="${estado.limite}"></label>
       </div>
-      ${editando ? '' : html`<label>Grupo<select name="grupo_id">${grupos.filter((g) => g.ativo).map((g) => html`<option value="${g.id}" ${g.id === estado.grupoId ? 'selected' : ''}>${g.nome}</option>`)}</select></label>`}
+      ${editando ? '' : html`<label>Curso<select name="grupo_id">${grupos.filter((g) => g.ativo).map((g) => html`<option value="${g.id}" ${g.id === estado.grupoId ? 'selected' : ''}>${g.nome}</option>`)}</select></label>`}
       <label>Professores</label>${listaChecks('instrutor_ids', pessoasDo('instrutor'), estado.inst)}
       <label>Alunos</label>${listaChecks('membro_ids', pessoasDo('membro'), estado.alunos)}
       <button class="botao" type="submit">${editando ? 'Salvar' : 'Criar disciplina'}</button>`);

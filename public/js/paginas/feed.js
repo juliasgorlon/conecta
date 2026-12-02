@@ -18,6 +18,7 @@ export async function render(c, eu) {
   let totalSalvos = 0;
   let fixado = null;
   let grupos = [];
+  let disciplinas = null;
   let agenda = [];
   const comentariosAbertos = new Set();
 
@@ -39,7 +40,7 @@ export async function render(c, eu) {
     return html`<article class="post" id="post-${p.id}">
       <div class="post-conteudo">
         <div class="post-cabecalho"><div class="avatar">${iniciais(p.autor_nome || '?')}</div>
-          <div><b>${p.autor_nome || 'Autor removido'}</b><p>${formatarDataLonga(p.criado_em)} • ${p.grupo_nome || 'Toda a organização'}</p></div>
+          <div><b>${p.autor_nome || 'Autor removido'}</b><p>${formatarDataLonga(p.criado_em)} • ${p.grupo_nome || 'Toda a organização'}${p.disciplina_nome ? ' • ' + p.disciplina_nome : ''}</p></div>
           <button class="marcar-visto ${p.visto ? 'visto' : ''}" data-visto="${p.id}" type="button" ${p.visto ? 'disabled' : ''}><span class="icone-olho">◉</span> ${p.visto ? '✓ Visto' : 'Marcar como visto'}</button></div>
         <span class="post-categoria">${selo}</span>
         <h3 class="post-titulo">${p.titulo}</h3>
@@ -117,7 +118,8 @@ export async function render(c, eu) {
       <form class="form-comentario" data-comentar="${id}"><input name="texto" maxlength="1000" placeholder="Escreva um comentário..." aria-label="Comentário" required><button class="botao pequeno" type="submit">Enviar</button></form>`);
   }
 
-  function formularioNovo() {
+  async function formularioNovo() {
+    if (disciplinas === null) disciplinas = eu.org_tipo === 'faculdade' ? (await api.get('/disciplinas')).itens : [];
     const area = c.querySelector('#areaFormulario');
     const opcoesGrupo = grupos.filter((g) => g.ativo).map((g) => html`<option value="${g.id}">${g.nome}</option>`);
     desenhar(area, html`<div class="caixa formulario"><h2>Nova publicação</h2>
@@ -127,6 +129,7 @@ export async function render(c, eu) {
         <div class="grade-form">
           <label>Categoria<select name="categoria">${Object.entries(CATEGORIAS).map(([v, r]) => html`<option value="${v}">${r}</option>`)}</select></label>
           <label>Quem vê<select name="grupo_id">${opcoesGrupo}${eu.perfil === 'gestor' && eu.gestor_global ? html`<option value="">Toda a organização</option>` : ''}</select></label>
+          ${eu.org_tipo === 'faculdade' && disciplinas.length ? html`<label>Disciplina (opcional)<select name="disciplina_id"><option value="">Nenhuma (geral)</option>${disciplinas.map((x) => html`<option value="${x.id}">${x.nome}</option>`)}</select></label>` : ''}
           <label>Selo (opcional)<input name="selo" maxlength="40" placeholder="Ex.: IMPORTANTE"></label>
           <label>Chamada para o aviso fixado (opcional)<input name="chamada" maxlength="160" placeholder="Ex.: Prazo final em 05 de dezembro."></label>
         </div>

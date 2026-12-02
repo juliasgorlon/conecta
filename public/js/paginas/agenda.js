@@ -80,11 +80,11 @@ export async function render(c, eu) {
   }
 
   desenhar(c, html`
-    <div class="cabecalho-pagina"><div><p class="subtitulo">SUAS DATAS</p><h1>Agenda</h1><p class="descricao-pagina">Eventos oficiais dos seus grupos e seus lembretes pessoais (só você vê).</p></div>
+    <div class="cabecalho-pagina"><div><p class="subtitulo">SUAS DATAS</p><h1>Agenda</h1><p class="descricao-pagina">Adicione seus lembretes pessoais e veja os eventos oficiais.</p></div>
       <button class="botao" id="btnNovo" type="button">+ Adicionar compromisso</button></div>
     <div class="agenda-layout">
       <aside class="caixa agenda-filtros"><h3>Visualizar</h3>
-        ${Object.entries(TIPOS).map(([v, r]) => html`<label><input type="checkbox" data-tipo="${v}" checked> ${r}</label>`)}</aside>
+        ${Object.entries(TIPOS).filter(([v]) => v !== 'prazo').map(([v, r]) => html`<label><input type="checkbox" data-tipo="${v}" checked> ${r}</label>`)}</aside>
       <div id="listaAgenda" class="linha-do-tempo"></div>
     </div>`);
   desenharLinha();

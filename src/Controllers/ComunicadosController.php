@@ -6,10 +6,11 @@ class ComunicadosController
     private static function itens(array $u, ?int $id = null): array
     {
         [$filtro, $params] = Conteudo::filtroVisivel($u, 'c');
-        $sql = "SELECT c.id, c.titulo, c.corpo, c.prioridade, c.grupo_id, c.organizacao_id, g.nome AS grupo_nome, c.criado_por,
+        $sql = "SELECT c.id, c.titulo, c.corpo, c.prioridade, c.grupo_id, c.disciplina_id, c.organizacao_id, g.nome AS grupo_nome, disc.nome AS disciplina_nome, c.criado_por,
                        a.nome AS autor_nome, c.criado_em, (l.usuario_id IS NOT NULL) AS lido
                 FROM comunicados c
                 LEFT JOIN grupos g ON g.id = c.grupo_id
+                LEFT JOIN disciplinas disc ON disc.id = c.disciplina_id
                 LEFT JOIN usuarios a ON a.id = c.criado_por
                 LEFT JOIN comunicado_leituras l ON l.comunicado_id = c.id AND l.usuario_id = ?
                 WHERE $filtro" . ($id !== null ? ' AND c.id = ?' : '') . ' ORDER BY c.criado_em DESC, c.id DESC';
@@ -17,6 +18,7 @@ class ComunicadosController
         return array_map(fn($r) => [
             'id' => (int) $r['id'], 'titulo' => $r['titulo'], 'corpo' => $r['corpo'], 'prioridade' => $r['prioridade'],
             'grupo_id' => $r['grupo_id'] === null ? null : (int) $r['grupo_id'], 'grupo_nome' => $r['grupo_nome'],
+            'disciplina_id' => $r['disciplina_id'] === null ? null : (int) $r['disciplina_id'], 'disciplina_nome' => $r['disciplina_nome'],
             'criado_por' => $r['criado_por'] === null ? null : (int) $r['criado_por'], 'autor_nome' => $r['autor_nome'],
             'criado_em' => $r['criado_em'], 'lido' => (bool) $r['lido'],
             'pode_editar' => Escopo::podeEditar($u, [
@@ -51,13 +53,14 @@ class ComunicadosController
         $u = Auth::usuario();
         $d = Request::json();
         $grupoId = Conteudo::grupoParaPublicar($u, $d['grupo_id'] ?? null);
+        $disciplinaId = Conteudo::disciplinaParaPublicar($u, $d['disciplina_id'] ?? null, $grupoId);
         $titulo = Conteudo::textoObrigatorio($d, 'titulo', 200);
         $corpo = Conteudo::textoObrigatorio($d, 'corpo', 20000);
         $prioridade = $d['prioridade'] ?? 'normal';
         if (!in_array($prioridade, self::PRIORIDADES, true)) Response::erro(422, 'Prioridade inválida', ['prioridade' => 'Inválida']);
         $id = Database::inserir(
-            'INSERT INTO comunicados (organizacao_id, grupo_id, titulo, corpo, prioridade, criado_por) VALUES (?,?,?,?,?,?)',
-            [$u['organizacao_id'], $grupoId, $titulo, $corpo, $prioridade, $u['id']]
+            'INSERT INTO comunicados (organizacao_id, grupo_id, disciplina_id, titulo, corpo, prioridade, criado_por) VALUES (?,?,?,?,?,?,?)',
+            [$u['organizacao_id'], $grupoId, $disciplinaId, $titulo, $corpo, $prioridade, $u['id']]
         );
         Response::json(['id' => $id], 201);
     }

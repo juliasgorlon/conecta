@@ -5,10 +5,11 @@ class DocumentosController
     {
         $u = Auth::usuario();
         [$filtro, $params] = Conteudo::filtroVisivel($u, 'd');
-        $sql = "SELECT d.id, d.titulo, d.categoria, d.grupo_id, d.organizacao_id, d.criado_por, g.nome AS grupo_nome,
+        $sql = "SELECT d.id, d.titulo, d.categoria, d.grupo_id, d.disciplina_id, d.organizacao_id, d.criado_por, g.nome AS grupo_nome, disc.nome AS disciplina_nome,
                        d.nome_original, d.mime, d.tamanho, a.nome AS autor_nome, d.criado_em
                 FROM documentos d
                 LEFT JOIN grupos g ON g.id = d.grupo_id
+                LEFT JOIN disciplinas disc ON disc.id = d.disciplina_id
                 LEFT JOIN usuarios a ON a.id = d.criado_por
                 WHERE $filtro";
         $categoria = Request::query('categoria');
@@ -27,7 +28,9 @@ class DocumentosController
             $grupo = $r['grupo_id'] === null ? null : (int) $r['grupo_id'];
             return [
                 'id' => (int) $r['id'], 'titulo' => $r['titulo'], 'categoria' => $r['categoria'],
-                'grupo_id' => $grupo, 'grupo_nome' => $r['grupo_nome'], 'nome_original' => $r['nome_original'],
+                'grupo_id' => $grupo, 'grupo_nome' => $r['grupo_nome'],
+                'disciplina_id' => $r['disciplina_id'] === null ? null : (int) $r['disciplina_id'], 'disciplina_nome' => $r['disciplina_nome'],
+                'nome_original' => $r['nome_original'],
                 'mime' => $r['mime'], 'tamanho' => (int) $r['tamanho'], 'autor_nome' => $r['autor_nome'], 'criado_em' => $r['criado_em'],
                 'pode_editar' => Escopo::podeEditar($u, ['organizacao_id' => (int) $r['organizacao_id'], 'grupo_id' => $grupo, 'criado_por' => $r['criado_por']]),
             ];
@@ -40,6 +43,7 @@ class DocumentosController
         $u = Auth::usuario();
         $d = Request::json();
         $grupoId = Conteudo::grupoParaPublicar($u, $d['grupo_id'] ?? null);
+        $disciplinaId = Conteudo::disciplinaParaPublicar($u, $d['disciplina_id'] ?? null, $grupoId);
         $titulo = Conteudo::textoObrigatorio($d, 'titulo', 200);
         $categoria = isset($d['categoria']) && trim((string) $d['categoria']) !== '' ? mb_strtolower(trim((string) $d['categoria'])) : 'geral';
         if (mb_strlen($categoria) > 40) Response::erro(422, 'Categoria muito longa', ['categoria' => 'Máximo de 40 caracteres']);
@@ -48,8 +52,8 @@ class DocumentosController
         $caminho = Upload::guardar($up, $u['organizacao_id']);
         try {
             $id = Database::inserir(
-                'INSERT INTO documentos (organizacao_id, grupo_id, titulo, categoria, caminho, nome_original, mime, tamanho, criado_por) VALUES (?,?,?,?,?,?,?,?,?)',
-                [$u['organizacao_id'], $grupoId, $titulo, $categoria, $caminho, $up['nome'], $up['mime'], $up['tamanho'], $u['id']]
+                'INSERT INTO documentos (organizacao_id, grupo_id, disciplina_id, titulo, categoria, caminho, nome_original, mime, tamanho, criado_por) VALUES (?,?,?,?,?,?,?,?,?,?)',
+                [$u['organizacao_id'], $grupoId, $disciplinaId, $titulo, $categoria, $caminho, $up['nome'], $up['mime'], $up['tamanho'], $u['id']]
             );
         } catch (Throwable $e) {
             Upload::apagar($caminho);

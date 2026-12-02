@@ -7,8 +7,8 @@ class FeedController
     {
         $u = Auth::usuario();
         [$filtro, $params] = Conteudo::filtroVisivel($u, 'p');
-        $sql = "SELECT p.id, p.titulo, p.texto, p.categoria, p.selo, p.chamada, p.fixada, p.grupo_id, p.organizacao_id, p.criado_por, p.imagem_caminho,
-                       g.nome AS grupo_nome, a.nome AS autor_nome, p.criado_em,
+        $sql = "SELECT p.id, p.titulo, p.texto, p.categoria, p.selo, p.chamada, p.fixada, p.grupo_id, p.disciplina_id, p.organizacao_id, p.criado_por, p.imagem_caminho,
+                       g.nome AS grupo_nome, disc.nome AS disciplina_nome, a.nome AS autor_nome, p.criado_em,
                        (SELECT COUNT(*) FROM curtidas c WHERE c.publicacao_id = p.id) AS curtidas,
                        EXISTS(SELECT 1 FROM curtidas c WHERE c.publicacao_id = p.id AND c.usuario_id = ?) AS curtiu,
                        EXISTS(SELECT 1 FROM publicacoes_salvas s WHERE s.publicacao_id = p.id AND s.usuario_id = ?) AS salvo,
@@ -17,6 +17,7 @@ class FeedController
                        (SELECT COUNT(*) FROM comentarios m WHERE m.publicacao_id = p.id) AS total_comentarios
                 FROM publicacoes p
                 LEFT JOIN grupos g ON g.id = p.grupo_id
+                LEFT JOIN disciplinas disc ON disc.id = p.disciplina_id
                 LEFT JOIN usuarios a ON a.id = p.criado_por
                 WHERE $filtro";
         $args = array_merge([$u['id'], $u['id'], $u['id']], $params);
@@ -35,7 +36,9 @@ class FeedController
             return [
                 'id' => (int) $r['id'], 'titulo' => $r['titulo'], 'texto' => $r['texto'], 'categoria' => $r['categoria'],
                 'selo' => $r['selo'], 'chamada' => $r['chamada'], 'fixada' => (bool) $r['fixada'],
-                'grupo_id' => $grupo, 'grupo_nome' => $r['grupo_nome'], 'autor_nome' => $r['autor_nome'], 'criado_em' => $r['criado_em'],
+                'grupo_id' => $grupo, 'grupo_nome' => $r['grupo_nome'],
+                'disciplina_id' => $r['disciplina_id'] === null ? null : (int) $r['disciplina_id'], 'disciplina_nome' => $r['disciplina_nome'],
+                'autor_nome' => $r['autor_nome'], 'criado_em' => $r['criado_em'],
                 'imagem_url' => $r['imagem_caminho'] ? '/api/feed/' . $r['id'] . '/imagem' : null,
                 'curtidas' => (int) $r['curtidas'], 'curtiu' => (bool) $r['curtiu'], 'salvo' => (bool) $r['salvo'],
                 'visualizacoes' => (int) $r['visualizacoes'], 'visto' => (bool) $r['visto'],
@@ -65,6 +68,7 @@ class FeedController
         $u = Auth::usuario();
         $d = Request::json();
         $grupoId = Conteudo::grupoParaPublicar($u, $d['grupo_id'] ?? null);
+        $disciplinaId = Conteudo::disciplinaParaPublicar($u, $d['disciplina_id'] ?? null, $grupoId);
         $titulo = Conteudo::textoObrigatorio($d, 'titulo', 200);
         $texto = Conteudo::textoObrigatorio($d, 'texto', 20000);
         $categoria = isset($d['categoria']) && trim((string) $d['categoria']) !== '' ? mb_strtolower(trim((string) $d['categoria'])) : 'institucional';
@@ -80,8 +84,8 @@ class FeedController
         $caminho = $up ? Upload::guardar($up, $u['organizacao_id']) : null;
         try {
             $id = Database::inserir(
-                'INSERT INTO publicacoes (organizacao_id, grupo_id, titulo, texto, categoria, selo, chamada, fixada, imagem_caminho, imagem_mime, criado_por) VALUES (?,?,?,?,?,?,?,?,?,?,?)',
-                [$u['organizacao_id'], $grupoId, $titulo, $texto, $categoria, $selo, $chamada, $fixada ? 1 : 0, $caminho, $up['mime'] ?? null, $u['id']]
+                'INSERT INTO publicacoes (organizacao_id, grupo_id, disciplina_id, titulo, texto, categoria, selo, chamada, fixada, imagem_caminho, imagem_mime, criado_por) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)',
+                [$u['organizacao_id'], $grupoId, $disciplinaId, $titulo, $texto, $categoria, $selo, $chamada, $fixada ? 1 : 0, $caminho, $up['mime'] ?? null, $u['id']]
             );
         } catch (Throwable $e) {
             Upload::apagar($caminho);

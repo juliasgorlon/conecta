@@ -30,6 +30,24 @@ class Conteudo
         return $grupoId;
     }
 
+    public static function disciplinaParaPublicar(array $u, mixed $bruto, ?int $grupoId): ?int
+    {
+        if ($bruto === null || $bruto === '' || ($u['org_tipo'] ?? null) !== 'faculdade') return null;
+        $id = (int) $bruto;
+        $disc = $id > 0 ? Database::um('SELECT id, grupo_id FROM disciplinas WHERE id = ? AND organizacao_id = ?', [$id, $u['organizacao_id']]) : null;
+        if ($disc === null) Response::erro(422, 'Disciplina inválida', ['disciplina_id' => 'Inválida']);
+        if ($u['perfil'] === 'instrutor') {
+            $leciona = Database::um('SELECT 1 FROM disciplina_instrutores WHERE disciplina_id = ? AND usuario_id = ?', [$id, $u['id']]);
+            if ($leciona === null) Response::erro(403, 'Você não leciona esta disciplina');
+        } elseif (!Escopo::podeVerGrupo($u, (int) $disc['grupo_id'])) {
+            Response::erro(403, 'Você não tem acesso a esta disciplina');
+        }
+        if ($grupoId !== null && (int) $disc['grupo_id'] !== $grupoId) {
+            Response::erro(422, 'A disciplina selecionada não pertence ao destino escolhido', ['disciplina_id' => 'Incompatível com o destino']);
+        }
+        return $id;
+    }
+
     public static function textoObrigatorio(array $d, string $campo, int $max): string
     {
         Validador::obrigatorio($d, [$campo]);

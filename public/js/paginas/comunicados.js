@@ -9,8 +9,9 @@ function opcoesDestino(grupos, eu) {
   return opcoes;
 }
 
-function formulario(grupos, eu, comunicado) {
+function formulario(grupos, disciplinas, eu, comunicado) {
   const editando = Boolean(comunicado);
+  const mostrarDisc = !editando && eu.org_tipo === 'faculdade' && disciplinas.length > 0;
   return html`<div id="formComunicado" class="caixa formulario">
     <h2>${editando ? 'Editar comunicado' : 'Novo comunicado'}</h2>
     <form class="form-modal" novalidate>
@@ -18,6 +19,7 @@ function formulario(grupos, eu, comunicado) {
       <label>Mensagem<textarea name="corpo" required>${comunicado?.corpo ?? ''}</textarea></label>
       <div class="grade-form">
         ${editando ? '' : html`<label>Destino<select name="grupo_id">${opcoesDestino(grupos, eu)}</select></label>`}
+        ${mostrarDisc ? html`<label>Disciplina (opcional)<select name="disciplina_id"><option value="">Nenhuma (geral)</option>${disciplinas.map((x) => html`<option value="${x.id}">${x.nome}</option>`)}</select></label>` : ''}
         <label>Prioridade<select name="prioridade">${Object.entries(PRIORIDADES).map(([v, r]) => html`<option value="${v}" ${v === (comunicado?.prioridade ?? 'normal') ? 'selected' : ''}>${r}</option>`)}</select></label>
       </div>
       <div class="acoes-linha"><button class="botao" type="submit">${editando ? 'Salvar' : 'Publicar'}</button><button class="botao secundario" type="button" data-cancelar>Cancelar</button></div>
@@ -30,6 +32,7 @@ export async function render(c, eu) {
   let filtro = 'todos';
   let dados = await api.get('/comunicados');
   let grupos = null;
+  let disciplinas = null;
 
   async function recarregar() {
     dados = await api.get('/comunicados');
@@ -44,7 +47,7 @@ export async function render(c, eu) {
           <div class="comunicado-topo"><span class="tag ${i.prioridade !== 'normal' ? 'importante' : ''}">${PRIORIDADES[i.prioridade].toUpperCase()}</span>
             ${i.lido ? html`<span class="selo ok">Lido</span>` : html`<button class="marcar-lido" data-lido="${i.id}">Marcar como lido</button>`}</div>
           <h3>${i.titulo}</h3><p style="white-space:pre-line">${i.corpo}</p>
-          <div class="comunicado-rodape"><div class="meta">${i.autor_nome || 'Autor removido'} • ${i.grupo_nome || 'Toda a organização'}</div><time>${formatarData(i.criado_em, true)}</time></div>
+          <div class="comunicado-rodape"><div class="meta">${i.autor_nome || 'Autor removido'} • ${i.grupo_nome || 'Toda a organização'}${i.disciplina_nome ? ' • ' + i.disciplina_nome : ''}</div><time>${formatarData(i.criado_em, true)}</time></div>
           ${i.pode_editar ? html`<div class="acoes-linha"><button class="botao-link" data-editar="${i.id}">Editar</button><button class="botao-link perigo" data-apagar="${i.id}">Apagar</button></div>` : ''}
         </article>`)}`
       : html`<p class="estado-vazio">Nenhum comunicado para mostrar.</p>`);
@@ -52,8 +55,9 @@ export async function render(c, eu) {
 
   async function abrirFormulario(comunicado) {
     if (grupos === null) grupos = await api.get('/grupos');
+    if (disciplinas === null) disciplinas = eu.org_tipo === 'faculdade' ? (await api.get('/disciplinas')).itens : [];
     const area = c.querySelector('#areaFormulario');
-    desenhar(area, formulario(grupos, eu, comunicado));
+    desenhar(area, formulario(grupos, disciplinas, eu, comunicado));
     const form = area.querySelector('form');
     form.querySelector('[data-cancelar]').addEventListener('click', () => desenhar(area, html``));
     form.addEventListener('submit', async (e) => {
@@ -63,7 +67,7 @@ export async function render(c, eu) {
       await comEspera(form.querySelector('button[type="submit"]'), async () => {
         try {
           if (comunicado) await api.put('/comunicados/' + comunicado.id, { titulo: d.titulo, corpo: d.corpo, prioridade: d.prioridade });
-          else await api.post('/comunicados', { titulo: d.titulo, corpo: d.corpo, prioridade: d.prioridade, grupo_id: d.grupo_id === '' ? null : Number(d.grupo_id) });
+          else await api.post('/comunicados', { titulo: d.titulo, corpo: d.corpo, prioridade: d.prioridade, grupo_id: d.grupo_id === '' ? null : Number(d.grupo_id), disciplina_id: d.disciplina_id ? Number(d.disciplina_id) : null });
           mensagem(comunicado ? 'Comunicado atualizado.' : 'Comunicado publicado.');
           desenhar(area, html``);
           await recarregar();
@@ -74,7 +78,7 @@ export async function render(c, eu) {
   }
 
   desenhar(c, html`
-    <div class="cabecalho-pagina"><div><p class="subtitulo">${eu.org_nome.toUpperCase()}</p><h1>Comunicados</h1><p class="descricao-pagina">Avisos operacionais dos seus grupos.</p></div>
+    <div class="cabecalho-pagina"><div><p class="subtitulo">${eu.org_nome.toUpperCase()}</p><h1>Comunicados</h1><p class="descricao-pagina">Avisos de Professores e Coordenação de ADS.</p></div>
       ${podePublicar ? html`<button class="botao" id="btnNovo" type="button">+ Novo comunicado</button>` : ''}</div>
     <div class="barra-filtros">
       <button class="chip ativo" data-filtro="todos">Todos</button><button class="chip" data-filtro="nao-lidos">Não lidos</button><button class="chip" data-filtro="importantes">Importantes</button>

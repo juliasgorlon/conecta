@@ -21,7 +21,7 @@ export async function render(c, eu) {
   }
 
   desenhar(c, html`
-    <div class="cabecalho-pagina"><div><p class="subtitulo">FALE COM A ${rotuloGestor.toUpperCase()}</p><h1>Contato</h1><p class="descricao-pagina">Envie uma solicitação ao responsável pelo seu grupo e acompanhe a resposta.</p></div></div>
+    <div class="cabecalho-pagina"><div><p class="subtitulo">FALE COM A ${rotuloGestor.toUpperCase()}</p><h1>Contato</h1><p class="descricao-pagina">Envie uma solicitação à coordenação do curso e acompanhe a resposta.</p></div></div>
     <div class="caixa formulario"><h2>Nova solicitação</h2>
       <form id="formContato" class="form-modal" novalidate>
         <label>Para<select name="grupo_id" required>${grupos.filter((g) => g.ativo).map((g) => html`<option value="${g.id}">${rotuloGestor} — ${g.nome}</option>`)}</select></label>

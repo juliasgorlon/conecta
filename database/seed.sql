@@ -1,4 +1,4 @@
-INSERT INTO organizacoes (id, nome, tipo) VALUES (1, 'Faculdade Conecta', 'faculdade'), (2, 'Empresa Exemplo', 'empresa');
+INSERT INTO organizacoes (id, nome, tipo) VALUES (1, 'Universidade de Marília', 'faculdade'), (2, 'Empresa Exemplo', 'empresa');
 
 INSERT INTO grupos (id, organizacao_id, nome, codigo) VALUES
  (1, 1, 'Análise e Desenvolvimento de Sistemas', 'ADS'),
@@ -58,7 +58,7 @@ INSERT INTO eventos (id, organizacao_id, grupo_id, usuario_id, titulo, descricao
  (2, 1, 2, NULL, 'Palestra de Direito Digital', NULL, 'palestra', DATE_ADD(CURDATE(), INTERVAL 10 DAY), '20:00:00', 1, 5),
  (3, 2, 4, NULL, 'Reunião de planejamento TI', NULL, 'reuniao', DATE_ADD(CURDATE(), INTERVAL 3 DAY), '10:00:00', 1, 11),
  (4, 1, 1, NULL, 'Hackathon de Tecnologia', 'Bloco 6', 'evento', DATE_ADD(CURDATE(), INTERVAL 5 DAY), '18:00:00', 1, 2),
- (5, 1, 1, NULL, 'Entrega do Projeto Web', 'Portal acadêmico', 'prazo', DATE_ADD(CURDATE(), INTERVAL 4 DAY), '23:59:00', 1, 4);
+ (5, 1, 1, NULL, 'Entrega do Projeto Web', 'Portal acadêmico', 'atividade', DATE_ADD(CURDATE(), INTERVAL 4 DAY), '23:59:00', 1, 4);
 
 INSERT INTO disciplinas (id, organizacao_id, grupo_id, nome, codigo, limite_faltas) VALUES
  (1, 1, 1, 'Banco de Dados', 'BD01', 10),
