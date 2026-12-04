@@ -4,13 +4,14 @@ import { html, render as desenhar, mensagem, formatarData, dadosDoForm, mostrarE
 export async function render(c, eu) {
   const [grupos, inicial] = await Promise.all([api.get('/grupos'), api.get('/contato')]);
   let itens = inicial.itens;
+  const professores = inicial.professores || [];
   const gestor = eu.perfil === 'gestor';
   const rotuloGestor = eu.rotulos.gestor;
 
   function desenharLista() {
     desenhar(c.querySelector('#listaContatos'), itens.length
       ? html`${itens.map((i) => html`<article class="caixa item-contato">
-          <div class="comunicado-topo"><span class="tag">${i.grupo_nome}</span>${i.resposta ? html`<span class="selo ok">Respondida</span>` : html`<span class="selo alerta">Aguardando resposta</span>`}</div>
+          <div class="comunicado-topo"><span class="tag">${i.destinatario_nome ? `${i.destinatario_nome} (${i.disciplina_nome})` : i.grupo_nome}</span>${i.resposta ? html`<span class="selo ok">Respondida</span>` : html`<span class="selo alerta">Aguardando resposta</span>`}</div>
           <h3>${i.assunto}</h3>
           <p style="white-space:pre-line">${i.mensagem}</p>
           <div class="comunicado-rodape"><div class="meta">${i.autor_id === eu.id ? 'Você' : i.autor_nome}</div><time>${formatarData(i.criado_em, true)}</time></div>
@@ -24,13 +25,13 @@ export async function render(c, eu) {
     <div class="cabecalho-pagina"><div><p class="subtitulo">FALE COM A ${rotuloGestor.toUpperCase()}</p><h1>Contato</h1><p class="descricao-pagina">Envie uma solicitação à coordenação do curso e acompanhe a resposta.</p></div></div>
     <div class="caixa formulario"><h2>Nova solicitação</h2>
       <form id="formContato" class="form-modal" novalidate>
-        <label>Para<select name="grupo_id" required>${grupos.filter((g) => g.ativo).map((g) => html`<option value="${g.id}">${rotuloGestor} — ${g.nome}</option>`)}</select></label>
+        <label>Para<select name="destino" required>${grupos.filter((g) => g.ativo).map((g) => html`<option value="grupo:${g.id}">${rotuloGestor} — ${g.nome}</option>`)}${professores.map((p) => html`<option value="prof:${p.disciplina_id}:${p.professor_id}">${p.professor_nome} — ${p.disciplina_nome}</option>`)}</select></label>
         <label>Assunto<input name="assunto" maxlength="200" required></label>
         <label>Mensagem<textarea name="mensagem" required></textarea></label>
         <div class="acoes-linha"><button class="botao" type="submit">Enviar mensagem</button></div>
       </form>
     </div>
-    <h2 style="margin:24px 0 12px">${gestor ? 'Solicitações' : 'Minhas solicitações'}</h2>
+    <h2 style="margin:24px 0 12px">${gestor || itens.some((i) => i.pode_responder) ? 'Solicitações' : 'Minhas solicitações'}</h2>
     <div id="listaContatos" class="lista"></div>`);
   desenharLista();
 
@@ -39,9 +40,13 @@ export async function render(c, eu) {
     e.preventDefault();
     limparErroForm(form);
     const d = dadosDoForm(form);
+    const [tipo, id1, id2] = String(d.destino || '').split(':');
+    const payload = tipo === 'prof'
+      ? { disciplina_id: Number(id1), destinatario_id: Number(id2), assunto: d.assunto, mensagem: d.mensagem }
+      : { grupo_id: Number(id1), assunto: d.assunto, mensagem: d.mensagem };
     await comEspera(form.querySelector('button'), async () => {
       try {
-        await api.post('/contato', { grupo_id: Number(d.grupo_id), assunto: d.assunto, mensagem: d.mensagem });
+        await api.post('/contato', payload);
         mensagem('Mensagem enviada. Você receberá a resposta aqui.');
         form.reset();
         itens = (await api.get('/contato')).itens;

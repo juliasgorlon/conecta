@@ -17,6 +17,7 @@ Router::add('PUT', '/grupos/{id}', ['GruposController', 'atualizar']);
 Router::add('GET', '/usuarios', ['UsuariosController', 'listar']);
 Router::add('POST', '/usuarios', ['UsuariosController', 'criar']);
 Router::add('PUT', '/usuarios/{id}', ['UsuariosController', 'atualizar']);
+Router::add('DELETE', '/usuarios/{id}', ['UsuariosController', 'apagar']);
 Router::add('POST', '/usuarios/{id}/resetar-senha', ['UsuariosController', 'resetarSenha']);
 
 Router::add('GET', '/comunicados', ['ComunicadosController', 'listar']);

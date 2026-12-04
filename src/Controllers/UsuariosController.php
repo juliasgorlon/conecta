@@ -176,4 +176,15 @@ class UsuariosController
         );
         return ['ok' => true];
     }
+
+    public static function apagar(array $p): array
+    {
+        $u = Auth::usuario();
+        Escopo::exigirPerfil($u, 'gestor');
+        $alvo = self::alvoNoEscopo($u, (int) $p['id']);
+        self::exigirPodeGerenciar($u, $alvo);
+        if ($alvo['id'] === $u['id']) Response::erro(422, 'Você não pode excluir a própria conta');
+        Database::exec('DELETE FROM usuarios WHERE id = ?', [$alvo['id']]);
+        return ['ok' => true];
+    }
 }

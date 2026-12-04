@@ -30,7 +30,7 @@ async function listaGestao(c, eu) {
   const { itens } = await api.get('/disciplinas');
   const gestor = eu.perfil === 'gestor';
   desenhar(c, html`
-    <div class="cabecalho-pagina"><div><p class="subtitulo">${eu.org_nome.toUpperCase()}</p><h1>Disciplinas</h1><p class="descricao-pagina">${gestor ? 'Disciplinas dos seus grupos.' : 'Disciplinas em que você leciona. Abra uma para lançar notas e faltas.'}</p></div>
+    <div class="cabecalho-pagina"><div><p class="subtitulo">${eu.org_nome.toUpperCase()}</p><h1>Disciplinas</h1><p class="descricao-pagina">${gestor ? 'Disciplinas dos seus cursos.' : 'Disciplinas em que você leciona. Abra uma para lançar notas e faltas.'}</p></div>
       ${gestor ? html`<button class="botao" id="btnNova" type="button">+ Nova disciplina</button>` : ''}</div>
     ${itens.length ? html`<div class="grade-disciplinas">${itens.map((d) => html`<article class="caixa disciplina-card"><span class="disciplina-icone">▤</span><div><h3>${d.nome}</h3><p>${d.grupo_nome} • ${d.total_membros} aluno(s) • ${d.avaliacoes.length} avaliação(ões)</p>
         <p>${d.instrutores.join(', ') || 'Sem professor definido'}</p><div class="acoes-linha"><a class="botao pequeno" href="#/disciplinas/${d.id}">${gestor ? 'Abrir' : 'Lançar notas e faltas'}</a></div></div></article>`)}</div>`
@@ -63,6 +63,8 @@ async function formularioDisciplina(eu, disc, aoSalvar) {
   }
 
   function desenharForm() {
+    const alunos = pessoasDo('membro');
+    const todosMarcados = () => alunos.length > 0 && alunos.every((a) => estado.alunos.includes(a.id));
     desenhar(form, html`
       <label>Nome<input name="nome" maxlength="150" required value="${estado.nome}"></label>
       <div class="grade-form">
@@ -71,13 +73,23 @@ async function formularioDisciplina(eu, disc, aoSalvar) {
       </div>
       ${editando ? '' : html`<label>Curso<select name="grupo_id">${grupos.filter((g) => g.ativo).map((g) => html`<option value="${g.id}" ${g.id === estado.grupoId ? 'selected' : ''}>${g.nome}</option>`)}</select></label>`}
       <label>Professores</label>${listaChecks('instrutor_ids', pessoasDo('instrutor'), estado.inst)}
-      <label>Alunos</label>${listaChecks('membro_ids', pessoasDo('membro'), estado.alunos)}
+      <label style="display:flex;justify-content:space-between;align-items:center"><span>Alunos</span>${alunos.length ? html`<button class="botao-link" id="btnTodosAlunos" type="button">${todosMarcados() ? 'Desmarcar todos' : 'Selecionar todos'}</button>` : ''}</label>${listaChecks('membro_ids', alunos, estado.alunos)}
       <button class="botao" type="submit">${editando ? 'Salvar' : 'Criar disciplina'}</button>`);
     form.elements.grupo_id?.addEventListener('change', (e) => {
       ler();
       Object.assign(estado, { grupoId: Number(e.target.value), inst: [], alunos: [] });
       desenharForm();
     });
+    form.querySelector('#btnTodosAlunos')?.addEventListener('click', () => {
+      ler();
+      estado.alunos = todosMarcados() ? [] : alunos.map((a) => a.id);
+      desenharForm();
+    });
+    form.querySelectorAll('[name="membro_ids"]').forEach((cb) => cb.addEventListener('change', () => {
+      ler();
+      const btn = form.querySelector('#btnTodosAlunos');
+      if (btn) btn.textContent = todosMarcados() ? 'Desmarcar todos' : 'Selecionar todos';
+    }));
   }
   desenharForm();
 

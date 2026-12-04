@@ -74,6 +74,8 @@ CREATE TABLE mensagens_contato (
   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   organizacao_id BIGINT UNSIGNED NOT NULL,
   grupo_id BIGINT UNSIGNED NOT NULL,
+  disciplina_id BIGINT UNSIGNED NULL,
+  destinatario_id BIGINT UNSIGNED NULL,
   autor_id BIGINT UNSIGNED NOT NULL,
   assunto VARCHAR(200) NOT NULL,
   mensagem TEXT NOT NULL,

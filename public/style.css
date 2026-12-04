@@ -380,7 +380,7 @@ footer {
 .painel-item span { color: var(--cinza); }
 .modal { position: fixed; inset: 0; background: rgba(15, 23, 42, .55); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
 .modal.escondido { display: none; }
-.modal-caixa { width: min(100%, 480px); background: white; border-radius: 18px; padding: 26px; position: relative; box-shadow: 0 24px 60px rgba(0,0,0,.22); }
+.modal-caixa { width: min(100%, 480px); max-height: calc(100vh - 40px); overflow-y: auto; background: white; border-radius: 18px; padding: 26px; position: relative; box-shadow: 0 24px 60px rgba(0,0,0,.22); }
 .modal-caixa h2 { margin: 5px 0 18px; }
 .modal-caixa label { display: block; font-size: 12px; font-weight: bold; margin: 12px 0 6px; }
 .modal-caixa select, .modal-caixa textarea { width: 100%; padding: 11px; border: 1px solid #d1d5db; border-radius: 8px; background: white; font: inherit; }
@@ -808,6 +808,10 @@ header .usuario-resumo .usuario-icone { border: 0; outline: 0; box-shadow: none;
 .lista-checks { display: grid; gap: 6px; max-height: 160px; overflow: auto; border: 1px solid #cbd5e1; border-radius: 8px; padding: 8px 10px; margin-top: 6px; }
 .lista-checks label { margin: 0; font-weight: 400; font-size: 13px; display: flex; gap: 8px; align-items: center; }
 .lista-checks input { width: auto; margin: 0; }
+.grupo-escolha { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 10px; margin-top: 6px; }
+.botao-escolha { padding: 10px 14px; border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: var(--texto); font: inherit; font-weight: 600; cursor: pointer; transition: .15s; }
+.botao-escolha:hover { border-color: var(--azul); color: var(--azul); }
+.botao-escolha.ativo { background: var(--azul-claro); border-color: var(--azul); color: var(--azul); }
 .dados-curso { display: grid; gap: 10px; margin: 10px 0 18px; }
 .dados-curso dt { font-size: 11px; color: var(--cinza); }
 .dados-curso dd { margin: 2px 0 0; font-weight: 700; }
