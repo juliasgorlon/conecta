@@ -55,7 +55,7 @@ Existe ainda o **administrador da plataforma**, que não pertence a nenhuma orga
 
 ## Contas de demonstração
 
-A senha de todas é `Abc@123`.
+A senha de todas as contas é `Abc@123`, **exceto a do administrador da plataforma**, que é diferente. A senha do administrador não é publicada neste repositório e é informada pelo grupo.
 
 | Perfil | E-mail |
 |---|---|
